@@ -1,0 +1,175 @@
+db.employees.insertOne({
+  name: "Alice Johnson",
+  email: "alice.johnson@company.com",
+  age: 28,
+  department: "HR",
+  salary: 65000,
+  is_active: true,
+  hire_date: ISODate("2023-04-15"),
+  phone_numbers: [],
+  projects: []
+});
+
+db.employees.insertMany([
+  { name: "Eng1", age: 25, department: "Engineering", salary: 70000, is_active: true },
+  { name: "Eng2", age: 27, department: "Engineering", salary: 75000, is_active: true },
+  { name: "Eng3", age: 30, department: "Engineering", salary: 80000, is_active: true },
+  { name: "Eng4", age: 32, department: "Engineering", salary: 90000, is_active: true },
+  { name: "Eng5", age: 35, department: "Engineering", salary: 95000, is_active: true }
+]);
+
+db.employees.updateOne(
+  { email: "alice.johnson@company.com" },
+  { $set: { performance_score: 4.5 } }
+);
+
+db.employees.updateMany(
+  { department: "Engineering", is_active: true },
+  { $inc: { salary: 5000 } }
+);
+
+db.employees.updateOne(
+  { name: "John" },
+  { $push: { projects: { name: "Project Gamma", role: "Manager", status: "active" } } }
+);
+
+db.employees.updateMany(
+  {},
+  { $pull: { projects: { name: "Project Beta" } } }
+);
+
+db.employees.updateMany(
+  { performance_score: { $lt: 3.0 } },
+  { $set: { is_active: false } }
+);
+
+db.employees.updateOne(
+  { email: "john.smith@company.com" },
+  {
+    $set: {
+      address: {
+        street: "456 Innovation Ave",
+        city: "Seattle",
+        state: "WA",
+        zip: "98101"
+      }
+    }
+  }
+);
+
+db.employees.deleteOne({ email: "john.smith@company.com" });
+
+db.employees.deleteMany({
+  is_active: false,
+  hire_date: { $lt: ISODate("2022-01-01") }
+});
+
+db.employees.updateOne(
+  { email: "alice.johnson@company.com" },
+  { $push: { phone_numbers: "415-555-0103" } }
+);
+
+db.employees.updateMany(
+  { department: "HR" },
+  { $unset: { updated_at: "" } }
+);
+
+db.employees.updateMany(
+  {},
+  { $rename: { salary: "annual_salary" } }
+);
+
+db.employees.updateMany(
+  { performance_score: { $gt: 4.5 } },
+  { $set: { bonus_eligible: true } }
+);
+
+db.employees.updateMany(
+  { "address.state": "CA" },
+  { $unset: { address: "" } }
+);
+
+db.employees.find({ department: "Engineering", age: { $gte: 30, $lte: 35 } });
+
+db.employees.find({ performance_score: { $gt: 4.0 } }).sort({ performance_score: -1 });
+
+db.employees.find({ is_active: true, department: { $in: ["Engineering", "HR"] } });
+
+db.employees.find({ "address.city": "San Francisco" });
+
+db.employees.find({ projects: { $elemMatch: { role: "Lead" } } });
+
+db.employees.find({
+  hire_date: { $gte: ISODate("2022-01-01"), $lte: ISODate("2022-12-31") },
+  annual_salary: { $gt: 70000 }
+});
+
+db.employees.find({ name: { $regex: /^j/i } });
+
+db.employees.find({ phone_numbers: { $size: 2 } });
+
+db.employees.find({ performance_score: { $gte: 3.5, $lte: 4.2 } }).limit(10).skip(5);
+
+db.employees.find({ projects: { $elemMatch: { name: "Project Alpha", role: "Lead" } } });
+ 
+db.employees.find({ $or: [{ is_active: false }, { performance_score: { $lt: 3 } }] });
+
+db.employees.find({ created_at: { $gt: ISODate("2024-01-01") } });
+
+db.employees.distinct("department");
+
+db.employees.countDocuments({ is_active: true });
+
+db.employees.aggregate([
+  { $match: { department: "Engineering" } },
+  { $group: { _id: null, avg_salary: { $avg: "$annual_salary" } } }
+]);
+
+db.employees.find({ projects: { $size: 0 } });
+
+db.employees.find({ email: /@company\.com$/ });
+
+db.employees.find().sort({ annual_salary: -1 }).limit(5);
+
+db.employees.find({ "address.state": { $in: ["CA", "WA"] }, performance_score: { $gt: 4 } });
+
+db.employees.find({ age: { $exists: true }, gender: { $exists: false } });
+
+db.employees.createIndex({ department: 1 });
+
+db.employees.createIndex({ department: 1, performance_score: -1 });
+
+db.employees.createIndex({ name: "text" });
+
+db.employees.createIndex({ "address.zip": 1 });
+
+db.employees.createIndex({ hire_date: 1, is_active: 1, annual_salary: -1 });
+
+db.employees.createIndex({ "projects.name": 1 });
+
+db.employees.getIndexes();
+
+db.employees.dropIndex("department_1");
+
+db.employees.find({ performance_score: { $gt: 4.0 } }).explain("executionStats");
+
+db.employees.createIndex(
+  { performance_score: 1 },
+   { partialFilterExpression: { is_active: true } }
+);
+
+db.employees.createIndex(
+  { created_at: 1 },
+  { expireAfterSeconds: 94608000 }
+);
+
+db.employees.createIndex(
+  { bonus_eligible: 1 },
+  { sparse: true }
+);
+
+db.employees.aggregate([{ $indexStats: {} }]);
+
+db.employees.getIndexes().forEach(idx => {
+  if (idx.name !== "_id_" && idx.name !== "email_1") db.employees.dropIndex(idx.name);
+});
